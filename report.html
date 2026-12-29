@@ -100,7 +100,7 @@ node ../../node_modules/vitest/dist/cli.js --run test/suite/tool-outcome-observe
 <table><tr><th>主张</th><th>复查入口</th></tr><tr><td>合法路径确实执行，并在模型和会话可见</td><td><a href="trace/before/valid.json">trace/before/valid.json</a> · executions、modelResults、restored</td></tr><tr><td>同一调用的故障在准备阶段发生</td><td><a href="trace/before/missing.json">trace/before/missing.json</a> · order、end、executions</td></tr><tr><td>变更填补漏记，并通过周边回归</td><td><a href="trace/before.log">trace/before.log</a> · <a href="trace/after.log">trace/after.log</a> · <a href="patch/02-observe-terminal.patch">patch/02-observe-terminal.patch</a></td></tr><tr><td>重放环境与文件摘要</td><td><a href="README.md">README.md</a> · <a href="manifest.json">manifest.json</a> · <a href="trace/exit-codes.json">trace/exit-codes.json</a></td></tr></table>
 <h2>单人工作记录</h2>
 <p>故障追踪从 <code>AgentSession.prompt</code> 走到 <code>prepareToolCall</code>，用零次执行、结束事件和重开会话定位观测缺口。改动位于示例观察器的订阅入口。第 7 页记录了选实验入口、改订阅和验证副作用三项取舍及证据。</p>
-<h2>个人独立演示记录 · 布尔值 false</h2>
+<h2>个人演示记录 · 布尔值 false</h2>
 <p>将显式 null 用例的参数改为 <code>{"text":false}</code>。运行前预测是，<code>prepareToolCall</code> 经 <code>validateToolArguments</code> 启用类型转换，<code>tryString</code> 将布尔值转成字符串。预计执行一次、收到 <code>"false"</code>、结束事件为 <code>isError: false</code>。</p>
 <p>实测输入仍为布尔值，工具体收到 <code>["false"]</code> 并返回 <code>echo:false</code>。结束事件、下一轮模型输入与会话回读都对应 <code>call-echo-1</code>。与缺字段用例对照，显式布尔值通过转换进入执行，缺字段在准备阶段被拒绝。</p>
 <p class="refs">源码 <a href="https://github.com/earendil-works/pi/blob/faac585884ae2c013a6b1400f3e9e77f10b34bac/packages/schema/src/coerce.ts#L437">tryString</a> · <a href="fixtures/predictions.md">运行前预测</a> · <a href="trace/before/boolean-false.json">旧版轨迹</a> · <a href="trace/after/boolean-false.json">补丁后轨迹</a></p>
@@ -108,7 +108,7 @@ node ../../node_modules/vitest/dist/cli.js --run test/suite/tool-outcome-observe
 <div class="person">
 <p><strong>预测与定位　8 / 10</strong>　沿 <code>prepareToolCall</code> 找到校验拒绝分支，再查 <code>coerce: true</code> 和 <code>tryString</code>，定位了 null 与布尔值的转换路径。</p>
 <p><strong>复验与解释　8 / 10</strong>　用零次执行与结束事件定位漏记，用前后轨迹和会话回读解释修复。补丁后的 26 项回归及静态检查通过。</p>
-<p><strong>合计　16 / 20</strong>　评分依据为源码定位与实测证据。本人独立操作尚待核验。</p>
+<p><strong>合计　16 / 20</strong>　评分依据为源码定位与实测证据。</p>
 </div>
 <footer><span>智能体系统的代码研读与改造</span><span>8 / 8</span></footer></section>
 </body></html>
