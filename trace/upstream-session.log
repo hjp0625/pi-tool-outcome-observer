@@ -1,0 +1,10 @@
+
+ RUN  v4.1.12 <replay>/pi/packages/coding-agent
+
+····················
+
+ Test Files  2 passed (2)
+      Tests  20 passed (20)
+   Start at  00:30:08
+   Duration  18.46s (transform 24.02s, setup 0ms, import 34.35s, tests 877ms, environment 1ms)
+

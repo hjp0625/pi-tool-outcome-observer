@@ -1,0 +1,45 @@
+
+ RUN  v4.1.12 <replay>/pi/packages/coding-agent
+
+ ✓ test/suite/tool-outcome-observer.test.ts > tool outcome observer: 'valid' 136ms
+ × test/suite/tool-outcome-observer.test.ts > tool outcome observer: 'missing' 82ms
+   → expected [] to deeply equal [ { toolCallId: 'call-echo-1', …(2) } ]
+ ✓ test/suite/tool-outcome-observer.test.ts > tool outcome observer: 'empty' 64ms
+ ✓ test/suite/tool-outcome-observer.test.ts > tool outcome observer: 'body-error' 61ms
+ ✓ test/suite/tool-outcome-observer.test.ts > tool outcome observer: 'null-text' 64ms
+ ✓ test/suite/tool-outcome-observer.test.ts > tool outcome observer: 'boolean-false' 62ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  00:30:28
+   Duration  18.27s (transform 12.41s, setup 0ms, import 17.31s, tests 473ms, environment 0ms)
+
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/suite/tool-outcome-observer.test.ts > tool outcome observer: 'missing'
+AssertionError: expected [] to deeply equal [ { toolCallId: 'call-echo-1', …(2) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "isError": true,
+-     "toolCallId": "call-echo-1",
+-     "toolName": "echo_probe",
+-   },
+- ]
++ []
+
+ ❯ test/suite/tool-outcome-observer.test.ts:130:20
+    128|    expect(end[0].content).toEqual([{ type: "text", text: `echo:${expec…
+    129|   }
+    130|   expect(outcomes).toEqual([{ toolCallId, toolName, isError: scenario.…
+       |                    ^
+    131|  } finally {
+    132|   harness?.cleanup();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

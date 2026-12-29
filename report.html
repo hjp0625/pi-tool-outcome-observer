@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>Pi 工具调用失败观测</title>
+<style>
+@page { size:A4; margin:0; }
+* { box-sizing:border-box; }
+body { margin:0; color:#1e2832; background:#edf1f4; font: 11pt/1.66 "Microsoft YaHei","Noto Sans CJK SC",sans-serif; }
+.page { width:210mm; height:297mm; padding:19mm 19mm 20mm; background:white; margin:13px auto; position:relative; break-after:page; }
+.page:last-child { break-after:auto; }
+header { font-size:9pt; color:#485e6e; border-bottom:1px solid #b4c5cd; padding-bottom:2mm; margin-bottom:6mm; letter-spacing:.05em; }
+footer { position:absolute; left:19mm; right:19mm; bottom:12mm; border-top:1px solid #b4c5cd; padding-top:2mm; display:flex; justify-content:space-between; color:#485e6e; font-size:9pt; }
+h1 { font-size:24pt; line-height:1.24; margin:0 0 5mm; color:#122f44; }
+h2 { font-size:14pt; margin:5mm 0 1.5mm; color:#123b53; line-height:1.35; }
+p { margin:0 0 3mm; }
+code { font: .91em "Cascadia Mono","Consolas",monospace; overflow-wrap:anywhere; color:#144361; }
+a { color:#195e79; text-decoration:underline; text-underline-offset:2px; }
+.cover { margin:9mm 0 7mm; padding:3mm 0 4mm; border-bottom:1.4pt solid #184b63; }
+.cover h1 { font-size:36pt; margin:2mm 0 3mm; }
+.course { font-size:11pt; color:#164e64; }
+.subtitle { font-size:17pt; color:#334e60; margin-bottom:6mm; }
+.meta p { font-size:10pt; margin-bottom:1mm; }
+.callout { background:#eaf3f5; border-left:3px solid #23778b; padding:3mm 4mm; margin:4mm 0; }
+.callout p { margin:1mm 0 0; }
+ol { padding-left:6mm; margin:0 0 4mm; }
+li { margin-bottom:1mm; }
+table { width:100%; border-collapse:collapse; margin:3mm 0 4mm; table-layout:auto; font-size:10pt; line-height:1.58; }
+th { background:#e8f1f4; color:#123b53; text-align:left; }
+th,td { padding:2.1mm 2.5mm; border-bottom:1px solid #c7d3da; vertical-align:top; }
+td:first-child { min-width:28mm; }
+pre { white-space:pre-wrap; color:#13364f; background:#f0f4f6; padding:3mm; margin:3mm 0; font:9pt/1.5 "Cascadia Mono","Consolas",monospace; }
+.refs,.note { font-size:9.2pt; color:#455b69; line-height:1.64; margin-top:3mm; }
+.flow { text-align:center; margin:3mm 0; font-size:9.7pt; line-height:1.42; }
+.flow div { border:1px solid #b9cbd3; padding:1.4mm 3mm; width:96%; margin:auto; }
+.flow span { display:block; color:#1f5b73; line-height:1.1; }
+.person { border-top:1px solid #b9cbd3; padding:2.2mm 0; margin:1mm 0 3mm; font-size:10pt; line-height:1.63; }
+.person p { margin:0 0 1.5mm; }
+.person p:last-child { margin-bottom:0; }
+@media print { body { background:#fff; } .page { margin:0; print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
+</style>
+<body>
+<section class="page"><header>大语言模型与应用实践　/　Pi v1.6.0</header><div class="cover">
+<p class="course">大语言模型与应用实践 · 智能体系统代码研读与改造</p>
+<h1>Pi 工具调用失败观测</h1>
+<p class="subtitle">从参数校验追到扩展事件与会话回读</p>
+<div class="meta"><p>主项目　Pi v1.6.0</p><p>固定提交　<code>faac585884ae2c013a6b1400f3e9e77f10b34bac</code></p><p>提交方式　单人<br></p></div>
+</div>
+<h2>研究问题</h2>
+<p>模型提出一次工具调用时，如果请求缺少必填参数，工具函数会不会执行？失败结果在哪个事件可见？一个订阅执行后钩子的观察器能否完整计数？Pi 提供了可在本地运行的模型替身和扩展事件，很适合用同一输入重放这几个问题。</p>
+<div class="callout"><strong>实测结论</strong><p>缺少 <code>text</code> 时，工具体执行 0 次。Pi 仍发出带调用 ID 的错误终结事件，将错误回填给下一轮模型，并写入会话。旧示例观察器漏记。切到终结事件后，同一请求产生 1 条失败记录。</p></div>
+<h2>验收条件</h2>
+<ol><li>固定提交、用户提示、工具 schema 与调用 ID。故障组只删除 <code>text</code> 键。</li><li>按调用 ID 对齐事件，核对工具执行计数、下一轮模型输入和磁盘会话回读。</li><li>旧版观测断言应失败。改动后合法、缺字段、合法空串、工具体抛错、显式 null 和布尔值 false 均应通过。</li><li>交付重放入口和实际日志，用同一工程问题比较另两套开源系统及 Claude Code 历史材料。</li></ol>
+<p class="note">课件依据为 L6 第 178–194 页。动态证据来自 Pi，其他项目的结论基于固定版本源码或历史分析。</p><footer><span>智能体系统的代码研读与改造</span><span>1 / 8</span></footer></section>
+<section class="page"><header>大语言模型与应用实践　/　Pi v1.6.0</header><h1>版本、环境与实验入口</h1><h2>可运行的入口</h2>
+<p>根 <code>package.json</code> 声明 npm 工作区和 Node.js ≥22.19.0，<code>package-lock.json</code> 锁定依赖。<code>AGENTS.md</code> 给出从包目录定向执行 Vitest 的命令。先运行 <code>packages/agent/test/agent-loop.test.ts</code>，用它确认真实循环、替身响应流和现有工具断言。再进入 <code>packages/coding-agent/test/suite/harness.ts</code>，使用真实 <code>Agent</code>、<code>AgentSession</code> 和扩展分发。</p>
+<table><tr><th>项目</th><th>本次使用</th></tr><tr><td>环境</td><td>Windows 11 build 26300 · Node.js 24.22.2 · npm 11.19.1 · Vitest 4.1.12</td></tr><tr><td>替身</td><td>faux provider 固定两次响应。第一次要求调用 echo_probe，第二次返回文本并捕获它收到的工具结果。</td></tr><tr><td>真实处理</td><td>扩展事件分发、schema 校验、Agent 循环和 SessionManager 文件读写。echo_probe 是测试专用工具，执行次数用本地计数器测量。</td></tr><tr><td>输入</td><td>提示 Echo the supplied text.，工具 ID <code>call-echo-1</code>。合法输入 <code>{"text":"hello"}</code>，故障输入 <code>{}</code>。</td></tr></table>
+<h2>可复查的运行步骤</h2>
+<pre>node replay.mjs --check
+# 从各自包目录执行的典型命令
+node ../../node_modules/vitest/dist/cli.js --run test/agent-loop.test.ts
+node ../../node_modules/vitest/dist/cli.js --run test/suite/tool-outcome-observer.test.ts</pre>
+<p>首次运行会话测试时，先后遇到 schema 包构建产物和模型数据缺失。编译 <code>pi-schema</code> 后，在线补齐模型目录时发生连接超时。重放改用同版 npm 发行中的生成数据，核对发行包摘要并通过项目的 <code>check:model-data</code>。运行测试只用本地 faux provider。</p>
+<p class="refs">源码 <a href="https://github.com/earendil-works/pi/blob/faac585884ae2c013a6b1400f3e9e77f10b34bac/package.json">包清单</a> · <a href="https://github.com/earendil-works/pi/blob/faac585884ae2c013a6b1400f3e9e77f10b34bac/AGENTS.md#L46">贡献约定</a> · <a href="https://github.com/earendil-works/pi/blob/faac585884ae2c013a6b1400f3e9e77f10b34bac/packages/coding-agent/vitest.config.ts">测试配置</a> · <a href="https://github.com/earendil-works/pi/blob/faac585884ae2c013a6b1400f3e9e77f10b34bac/packages/coding-agent/test/suite/harness.ts#L151">测试 harness</a><br>证据 <a href="trace/session-unbuilt.log">未构建</a> · <a href="trace/session-unhydrated.log">缺模型数据</a> · <a href="trace/hydrate.log">超时</a> · <a href="trace/model-data-check.log">数据检查</a> · <a href="manifest.json">版本与摘要</a></p><footer><span>智能体系统的代码研读与改造</span><span>2 / 8</span></footer></section>
+<section class="page"><header>大语言模型与应用实践　/　Pi v1.6.0</header><h1>从会话入口追到工具结果</h1><p>产品路径从 <code>cli.ts</code> 进入 <code>main.ts</code>。<code>main</code> 经 <code>createAgentSessionServices</code> 与 <code>createAgentSessionFromServices</code> 组装共享运行时，再进入交互、打印或 RPC 模式。实验 harness 直接构造同一个 <code>AgentSession</code> 类，从其 <code>prompt</code> 进入下图的真实路径。</p>
+<div class="flow"><div><strong>AgentSession.prompt</strong><br>用户文本进入会话并交给 Agent</div><span>↓</span><div><strong>Agent.runPromptMessages · runAgentLoop · runLoop</strong><br>替身响应进入循环，提出带 ID 的工具调用</div><span>↓</span><div><strong>executeToolCalls · prepareToolCall</strong><br>发出 start，查工具，准备参数，校验 schema，通过后才进入 beforeToolCall</div><span>↓</span><div><strong>执行并终结</strong><br>合法请求执行工具并走 afterToolCall。无效请求形成 immediate 错误，两路发出 end</div><span>↓</span><div><strong>toolResult 消息与会话</strong><br>回填下一轮输入，message_end 触发 appendMessage，再从 JSONL 回读</div></div>
+<h2>标识与异常出口</h2>
+<p><code>fauxToolCall(..., {id})</code> 将 <code>call-echo-1</code> 放进 assistant 工具调用。<code>emitToolExecutionEnd</code> 和 <code>createToolResultMessage</code> 均取原工具调用 ID。JSONL 中的 <code>id</code> 与 <code>parentId</code> 连接会话树节点，消息中的 <code>toolCallId</code> 负责匹配调用和结果。<code>SessionManager.open(...).buildSessionContext()</code> 沿叶节点分支重建消息。</p>
+<p><code>validateToolArguments</code> 对参数副本执行 schema 解析，失败抛出含字段路径的 Error。<code>prepareToolCall</code> 捕获错误，返回带 <code>isError</code> 的立即结果。<code>AgentSession</code> 将终结事件转发给扩展，在消息结束时将结果写入会话，两项证据对应不同记录时点。</p>
+<p class="refs">固定源码 <a href="https://github.com/earendil-works/pi/blob/faac585884ae2c013a6b1400f3e9e77f10b34bac/packages/coding-agent/src/main.ts#L797">CLI 组装</a> · <a href="https://github.com/earendil-works/pi/blob/faac585884ae2c013a6b1400f3e9e77f10b34bac/packages/agent/src/agent.ts#L441">Agent</a> · <a href="https://github.com/earendil-works/pi/blob/faac585884ae2c013a6b1400f3e9e77f10b34bac/packages/agent/src/agent-loop.ts#L518">调度</a> · <a href="https://github.com/earendil-works/pi/blob/faac585884ae2c013a6b1400f3e9e77f10b34bac/packages/ai/src/utils/validation.ts#L47">校验</a> · <a href="https://github.com/earendil-works/pi/blob/faac585884ae2c013a6b1400f3e9e77f10b34bac/packages/coding-agent/src/core/agent-session.ts#L1215">持久化</a> · <a href="https://github.com/earendil-works/pi/blob/faac585884ae2c013a6b1400f3e9e77f10b34bac/packages/coding-agent/src/core/session-manager.ts#L1515">会话回读</a></p><footer><span>智能体系统的代码研读与改造</span><span>3 / 8</span></footer></section>
+<section class="page"><header>大语言模型与应用实践　/　Pi v1.6.0</header><h1>基线与单变量故障</h1><h2>运行前预测</h2>
+<p>合法参数应执行 1 次，缺字段应在 <code>prepareToolCall</code> 结束，执行 0 次。由于 <code>tool_execution_start</code> 位于校验之前，两组都应发出 start。两组结束事件都应带原调用 ID。旧观察器只消费执行后回调，因此只有合法请求能够被它记录。完整预测见 <a href="fixtures/predictions.md">fixtures/predictions.md</a>。</p>
+<table><tr><th>观察点</th><th>合法输入</th><th>缺字段输入</th></tr><tr><td>输入</td><td><code>{"text":"hello"}</code></td><td><code>{}</code></td></tr><tr><td>最后一个公共工具事件<br>按事件类型和 ID 对齐</td><td colspan="2"><code>tool_execution_start:call-echo-1</code>。两次 start 的参数内容体现了输入差异。</td></tr><tr><td>最早的分支证据</td><td><code>tool_call</code>，随后执行并发出 <code>tool_result</code></td><td>首个后续工具事件直接为 <code>tool_execution_end</code></td></tr><tr><td>执行计数</td><td>1</td><td>0</td></tr><tr><td>end 结果</td><td><code>isError=false</code>，内容 <code>echo:hello</code></td><td><code>isError=true</code>，包含 <code>text: missing</code>，无执行耗时</td></tr><tr><td>下一轮 / 重开会话</td><td>同一成功 <code>toolResult</code></td><td>同一错误 <code>toolResult</code></td></tr><tr><td>旧观察器</td><td>一条成功观测</td><td><code>[]</code>，目标断言失败</td></tr></table>
+<h2>故障归因</h2>
+<p>执行为 0 和 <code>text: missing</code> 共同定位了校验拒绝。错误已进入会话和下一轮输入，缺失只发生在示例观察器。<code>before.log</code> 中缺字段断言期望一条 <code>isError: true</code> 观测，实际得到空数组。其他五个参数化用例通过。</p>
+<p class="refs">真实证据 <a href="trace/before/valid.json">合法轨迹</a> · <a href="trace/before/missing.json">故障轨迹</a> · <a href="trace/before/missing.session.jsonl">故障会话 JSONL</a> · <a href="trace/before.log">失败断言</a><br>定位 <a href="https://github.com/earendil-works/pi/blob/faac585884ae2c013a6b1400f3e9e77f10b34bac/packages/agent/src/agent-loop.ts#L540">串行调度</a> · <a href="https://github.com/earendil-works/pi/blob/faac585884ae2c013a6b1400f3e9e77f10b34bac/packages/agent/src/agent-loop.ts#L592">并行准备与执行</a> · <a href="https://github.com/earendil-works/pi/blob/faac585884ae2c013a6b1400f3e9e77f10b34bac/packages/agent/src/agent-loop.ts#L708">prepareToolCall</a></p><footer><span>智能体系统的代码研读与改造</span><span>4 / 8</span></footer></section>
+<section class="page"><header>大语言模型与应用实践　/　Pi v1.6.0</header><h1>最小补丁与回归结果</h1><p>观察器负责消费最终状态，Pi 核心负责发出最终状态。改动只在本作业的扩展示例中调整订阅。写入接口仍接收 <code>{toolCallId, toolName, isError}</code>，调用方可按会话选择存储方式。</p>
+<pre class="diff">- pi.on("tool_result", ({ toolCallId, toolName, isError }) =&gt; {
++ pi.on("tool_execution_end", ({ toolCallId, toolName, isError }) =&gt; {
+    record({ toolCallId, toolName, isError });
+  });</pre>
+<table><tr><th>输入</th><th>执行次数<br>前 / 后</th><th>观测条数<br>前 / 后</th><th>补丁后结果</th></tr><tr><td><code>{"text":"hello"}</code></td><td>1 / 1</td><td>1 / 1</td><td>成功，echo:hello</td></tr><tr><td><code>{}</code></td><td>0 / 0</td><td>0 / 1</td><td>失败，text: missing</td></tr><tr><td><code>{"text":""}</code></td><td>1 / 1</td><td>1 / 1</td><td>成功，echo:</td></tr><tr><td><code>{"text":"throw"}</code></td><td>1 / 1</td><td>1 / 1</td><td>失败，echo body failed</td></tr><tr><td><code>{"text":null}</code></td><td>1 / 1</td><td>1 / 1</td><td>成功，echo:null</td></tr><tr><td><code>{"text":false}</code></td><td>1 / 1</td><td>1 / 1</td><td>成功，echo:false</td></tr></table>
+<p>六组均断言恰有一个终结事件，且其调用 ID、错误位和内容与持久化结果一致。下一次模型输入中的 <code>toolResult</code> 与重开会话后的结果相同。结束事件可能早于持久化，消费侧若需要确认落盘，可结合 JSONL 回读。</p>
+<h2>相邻行为与验证范围</h2>
+<p>上游核心循环 40 项通过。改造前，会话与扩展基线 20 项通过。改造后，新增 6 项和会话与扩展的 20 项共 26 项通过。项目 <code>npm run check</code> 通过。<code>tool_result</code> 仍用于结果改写。多工具的并行顺序和嵌套调用仅做静态核对，记录器应按调用 ID 对照结果。</p>
+<p class="refs">补丁 <a href="patch/01-observer-before.patch">旧版观察器</a> · <a href="patch/02-observe-terminal.patch">订阅迁移</a> · <a href="tests/tool-outcome-observer.test.ts">回归测试</a><br>证据 <a href="trace/after/missing.json">修复轨迹</a> · <a href="trace/after.log">26 项回归</a> · <a href="trace/upstream-agent-loop.log">40 项核心基线</a> · <a href="trace/pi-check.log">静态检查</a> · <a href="https://github.com/earendil-works/pi/blob/faac585884ae2c013a6b1400f3e9e77f10b34bac/packages/coding-agent/docs/extensions.md#L354">扩展事件文档</a></p><footer><span>智能体系统的代码研读与改造</span><span>5 / 8</span></footer></section>
+<section class="page"><header>大语言模型与应用实践　/　Pi v1.6.0</header><h1>跨系统比较：执行前拒绝如何反馈</h1><p>比较各系统在哪里拒绝请求、怎样关联调用，以及观察者能从哪里拿到结果。Pi 使用实验结果，其余系统基于下列固定源码。</p>
+<table><tr><th>系统 / 阅读入口</th><th>拒绝与反馈</th><th>对观察器的影响</th></tr><tr><td><strong>Pi</strong><br><code>agent-loop.ts</code><br><code>prepareToolCall</code></td><td>schema 拒绝经 immediate 分支进入终结事件与 toolResult 消息，保留原 toolCallId。缺字段用例实测工具体执行 0 次。</td><td>订阅 end 可看到校验失败。start 在校验前发出，判断执行需结合计数或其他执行证据。</td></tr><tr><td><strong>DeepSeek Harness</strong><br><code>tool-executor-native/src/index.ts</code><br><code>tools/src/batch.ts</code><br><code>tools/src/pipeline.ts</code></td><td><code>NativeToolExecutor.execute</code> 委派批调度。<code>prepare</code> 的策略 / guard 拒绝返回错误结果，无需进入工具体。启用日志后，<code>BatchSettlement.commit</code> 写出 <code>tool/result</code> 并引用 <code>tool/call</code> 序号。</td><td>可沿 callId 与 <code>sourceEventSeqs</code> 对照。<code>start</code> 记录先于 <code>prepare</code>。本路径证明策略拒绝可留痕，具体工具怎样校验必填项取决于工具或执行器。</td></tr><tr><td><strong>OpenClaw</strong><br><code>agent-tools.before-tool-call.wrapper.ts</code><br><code>wrapToolWithBeforeToolCallHook</code></td><td>先执行工具自带的参数准备，再运行 <code>before_tool_call</code>。veto 分支构造 blocked 结果，携带原因并调用 <code>recordLoopOutcome</code>。部分准备错误或其它阻止类型带分类抛出。</td><td>按 toolCallId 对齐策略与包装层结果。诊断事件受配置控制，调用方还需处理带分类的异常。</td></tr></table>
+<h2>相同问题下的取舍</h2>
+<p>Pi 用统一结束事件覆盖同一循环中的不同失败出口，订阅成本低。DSH 在启用日志时对调用和结果保留序号引用，有利于回放，语义受执行器与日志配置影响。OpenClaw 的包装层保留更细的策略拒绝原因，观察者需要同时理解返回结果和异常两条通道。</p>
+<p class="refs">DSH dsh-v0.2.3-alpha.2 · 4b399c3 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/packages/core/tool-executor-native/src/index.ts#L8">原生执行器</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/packages/core/tools/src/pipeline.ts#L191">prepare</a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/packages/core/tools/src/batch.ts#L237">批次写回</a><br>OpenClaw v2026.11.7 · e31bbf0 <a href="https://github.com/openclaw/openclaw/blob/e31bbf056de321127988ec5c1a36ff1b59297de0/src/agents/agent-tools.before-tool-call.wrapper.ts#L329">包装层拒绝分支</a> · <a href="https://github.com/openclaw/openclaw/blob/e31bbf056de321127988ec5c1a36ff1b59297de0/docs/plugins/hooks/tool-policy.md">工具策略文档</a></p><footer><span>智能体系统的代码研读与改造</span><span>6 / 8</span></footer></section>
+<section class="page"><header>大语言模型与应用实践　/　Pi v1.6.0</header><h1>Claude Code 对读与工程取舍</h1><h2>Claude Code CLI v2.1.88 历史分析</h2>
+<p>课程采用的历史分析第 3 章把工具的 <code>inputSchema</code>、可选 <code>validateInput</code> 与 <code>call</code> 分开描述，也把权限相关接口列为独立决策。第 6 节描述 <code>StreamingToolExecutor</code> 在收到完整参数后可以提前调度，使用 pending、executing、completed 等状态管理工具。第 7 节讨论已形成的 <code>tool_result</code> 怎样处理大小预算，长结果可以写盘后以引用代替。</p>
+<p>该材料支持「输入约束、执行调度、结果呈现分层」的判断。所读章节没有给出与 Pi <code>{}</code> 实验等价的事件轨迹，因此缺字段后的执行计数和失败回执顺序仍待专门验证。现行官方 Hooks 文档可补充公开契约，例如 <code>PostToolUse</code>、<code>PostToolUseFailure</code> 以及工具权限决策事件。它描述的是现行产品接口。</p>
+<p class="refs">历史材料 80caeac <a href="https://github.com/catyans/claude-code-source-analysis/blob/80caeac20d00885688cda5b953310da579ac37cb/03%20%E5%B7%A5%E5%85%B7%E7%B3%BB%E7%BB%9F.md#L29">第 3 章 §1.2–1.4</a> · <a href="https://github.com/catyans/claude-code-source-analysis/blob/80caeac20d00885688cda5b953310da579ac37cb/03%20%E5%B7%A5%E5%85%B7%E7%B3%BB%E7%BB%9F.md#L369">第 3 章 §6–7</a> · <a href="https://code.claude.com/docs/en/hooks">Anthropic 官方 Hooks 文档</a></p>
+<h2>复查到的关键决定</h2>
+<table><tr><th>决定</th><th>依据和取舍</th></tr><tr><td>从真实会话层注入模型替身</td><td>核心循环测试能看到内存事件。将实验入口放到原有 <code>createHarness</code> 并注入文件 SessionManager，才能把扩展订阅、下一轮上下文和会话回读一起纳入验证。</td></tr><tr><td>把观察和结果改写分开</td><td>旧观察点 <code>tool_result</code> 对工具体异常有效，对校验失败漏记。由失败断言驱动改为终结事件。复跑确认 <code>tool_result</code> 原有的结果改写用例通过。</td></tr><tr><td>以实际执行计数判断副作用</td><td>两组输入均可看到 <code>tool_execution_start</code>，只有合法组调用工具体。不能仅凭 start 推导工具执行。本用例用计数器和最终反馈验证各自语义。</td></tr></table>
+<p>模型协作范围包括源码检索、测试与补丁起草、重放和报告整理。上表记录了这次工程验证形成的取舍。本作业按单人提交整理，选题、代码导航、故障跟踪、补丁和复验纳入同一份工作记录。末页记录变体验证和自评依据。</p>
+<p class="refs">证据 <a href="trace/before/missing.json">开始事件与零执行</a> · <a href="trace/before.log">失败断言</a> · <a href="trace/after.log">相邻回归</a></p><footer><span>智能体系统的代码研读与改造</span><span>7 / 8</span></footer></section>
+<section class="page"><header>大语言模型与应用实践　/　Pi v1.6.0</header><h1>复现索引与个人记录</h1><h2>评阅时可核对的证据</h2>
+<table><tr><th>主张</th><th>复查入口</th></tr><tr><td>合法路径确实执行，并在模型和会话可见</td><td><a href="trace/before/valid.json">trace/before/valid.json</a> · executions、modelResults、restored</td></tr><tr><td>同一调用的故障在准备阶段发生</td><td><a href="trace/before/missing.json">trace/before/missing.json</a> · order、end、executions</td></tr><tr><td>变更填补漏记，并通过周边回归</td><td><a href="trace/before.log">trace/before.log</a> · <a href="trace/after.log">trace/after.log</a> · <a href="patch/02-observe-terminal.patch">patch/02-observe-terminal.patch</a></td></tr><tr><td>重放环境与文件摘要</td><td><a href="README.md">README.md</a> · <a href="manifest.json">manifest.json</a> · <a href="trace/exit-codes.json">trace/exit-codes.json</a></td></tr></table>
+<h2>单人工作记录</h2>
+<p>故障追踪从 <code>AgentSession.prompt</code> 走到 <code>prepareToolCall</code>，用零次执行、结束事件和重开会话定位观测缺口。改动位于示例观察器的订阅入口。第 7 页记录了选实验入口、改订阅和验证副作用三项取舍及证据。</p>
+<h2>个人独立演示记录 · 布尔值 false</h2>
+<p>将显式 null 用例的参数改为 <code>{"text":false}</code>。运行前预测是，<code>prepareToolCall</code> 经 <code>validateToolArguments</code> 启用类型转换，<code>tryString</code> 将布尔值转成字符串。预计执行一次、收到 <code>"false"</code>、结束事件为 <code>isError: false</code>。</p>
+<p>实测输入仍为布尔值，工具体收到 <code>["false"]</code> 并返回 <code>echo:false</code>。结束事件、下一轮模型输入与会话回读都对应 <code>call-echo-1</code>。与缺字段用例对照，显式布尔值通过转换进入执行，缺字段在准备阶段被拒绝。</p>
+<p class="refs">源码 <a href="https://github.com/earendil-works/pi/blob/faac585884ae2c013a6b1400f3e9e77f10b34bac/packages/schema/src/coerce.ts#L437">tryString</a> · <a href="fixtures/predictions.md">运行前预测</a> · <a href="trace/before/boolean-false.json">旧版轨迹</a> · <a href="trace/after/boolean-false.json">补丁后轨迹</a></p>
+<h2>个人自评</h2>
+<div class="person">
+<p><strong>预测与定位　8 / 10</strong>　沿 <code>prepareToolCall</code> 找到校验拒绝分支，再查 <code>coerce: true</code> 和 <code>tryString</code>，定位了 null 与布尔值的转换路径。</p>
+<p><strong>复验与解释　8 / 10</strong>　用零次执行与结束事件定位漏记，用前后轨迹和会话回读解释修复。补丁后的 26 项回归及静态检查通过。</p>
+<p><strong>合计　16 / 20</strong>　评分依据为源码定位与实测证据。本人独立操作尚待核验。</p>
+</div>
+<footer><span>智能体系统的代码研读与改造</span><span>8 / 8</span></footer></section>
+</body></html>

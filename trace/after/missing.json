@@ -1,0 +1,62 @@
+{
+  "input": {},
+  "executions": 0,
+  "executedTexts": [],
+  "order": [
+    "tool_execution_start:call-echo-1",
+    "tool_execution_end:call-echo-1"
+  ],
+  "end": [
+    {
+      "toolCallId": "call-echo-1",
+      "toolName": "echo_probe",
+      "isError": true,
+      "content": [
+        {
+          "type": "text",
+          "text": "Validation failed for tool \"echo_probe\":\n  - text: missing\n\nReceived arguments:\n{}"
+        }
+      ],
+      "hasDuration": false
+    }
+  ],
+  "outcomes": [
+    {
+      "toolCallId": "call-echo-1",
+      "toolName": "echo_probe",
+      "isError": true
+    }
+  ],
+  "modelResults": [
+    {
+      "role": "toolResult",
+      "toolCallId": "call-echo-1",
+      "toolName": "echo_probe",
+      "content": [
+        {
+          "type": "text",
+          "text": "Validation failed for tool \"echo_probe\":\n  - text: missing\n\nReceived arguments:\n{}"
+        }
+      ],
+      "details": {},
+      "isError": true,
+      "timestamp": 1798561866765
+    }
+  ],
+  "restored": [
+    {
+      "role": "toolResult",
+      "toolCallId": "call-echo-1",
+      "toolName": "echo_probe",
+      "content": [
+        {
+          "type": "text",
+          "text": "Validation failed for tool \"echo_probe\":\n  - text: missing\n\nReceived arguments:\n{}"
+        }
+      ],
+      "details": {},
+      "isError": true,
+      "timestamp": 1798561866765
+    }
+  ]
+}

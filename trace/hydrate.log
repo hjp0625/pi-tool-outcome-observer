@@ -1,0 +1,25 @@
+
+> pi-monorepo@0.0.3 hydrate:model-data
+> npm --prefix packages/ai run hydrate-model-data
+
+
+> @earendil-works/pi-ai@1.6.0 hydrate-model-data
+> node catalog/generate.ts --strict --data-only
+
+Fetching models.dev catalog...
+Failed to fetch models.dev catalog: [TypeError: fetch failed] {
+  [cause]: ConnectTimeoutError: Connect Timeout Error (attempted addresses: 172.67.220.122:443, 104.21.51.36:443, timeout: 10000ms)
+      at onConnectTimeout (node:internal/deps/undici/undici:1992:23)
+      at Immediate._onImmediate (node:internal/deps/undici/undici:1958:35)
+      at process.processImmediate (node:internal/timers:574:21) {
+    code: 'UND_ERR_CONNECT_TIMEOUT'
+  }
+}
+[TypeError: fetch failed] {
+  [cause]: ConnectTimeoutError: Connect Timeout Error (attempted addresses: 172.67.220.122:443, 104.21.51.36:443, timeout: 10000ms)
+      at onConnectTimeout (node:internal/deps/undici/undici:1992:23)
+      at Immediate._onImmediate (node:internal/deps/undici/undici:1958:35)
+      at process.processImmediate (node:internal/timers:574:21) {
+    code: 'UND_ERR_CONNECT_TIMEOUT'
+  }
+}

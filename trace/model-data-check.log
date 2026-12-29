@@ -1,0 +1,5 @@
+
+> @earendil-works/pi-ai@1.6.0 check:model-data
+> node scripts/check-model-data.ts
+
+Generated model data is valid.

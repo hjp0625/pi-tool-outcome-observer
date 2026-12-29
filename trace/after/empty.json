@@ -1,0 +1,71 @@
+{
+  "input": {
+    "text": ""
+  },
+  "executions": 1,
+  "executedTexts": [
+    ""
+  ],
+  "order": [
+    "tool_execution_start:call-echo-1",
+    "tool_call:call-echo-1",
+    "execute:call-echo-1",
+    "tool_result:call-echo-1",
+    "tool_execution_end:call-echo-1"
+  ],
+  "end": [
+    {
+      "toolCallId": "call-echo-1",
+      "toolName": "echo_probe",
+      "isError": false,
+      "content": [
+        {
+          "type": "text",
+          "text": "echo:"
+        }
+      ],
+      "hasDuration": true
+    }
+  ],
+  "outcomes": [
+    {
+      "toolCallId": "call-echo-1",
+      "toolName": "echo_probe",
+      "isError": false
+    }
+  ],
+  "modelResults": [
+    {
+      "role": "toolResult",
+      "toolCallId": "call-echo-1",
+      "toolName": "echo_probe",
+      "content": [
+        {
+          "type": "text",
+          "text": "echo:"
+        }
+      ],
+      "details": {},
+      "isError": false,
+      "durationMs": 0,
+      "timestamp": 1798561866834
+    }
+  ],
+  "restored": [
+    {
+      "role": "toolResult",
+      "toolCallId": "call-echo-1",
+      "toolName": "echo_probe",
+      "content": [
+        {
+          "type": "text",
+          "text": "echo:"
+        }
+      ],
+      "details": {},
+      "isError": false,
+      "durationMs": 0,
+      "timestamp": 1798561866834
+    }
+  ]
+}

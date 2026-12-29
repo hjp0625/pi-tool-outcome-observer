@@ -1,0 +1,13 @@
+diff --git a/packages/coding-agent/examples/extensions/tool-outcome-observer.ts b/packages/coding-agent/examples/extensions/tool-outcome-observer.ts
+index 3952c48..429acca 100644
+--- a/packages/coding-agent/examples/extensions/tool-outcome-observer.ts
++++ b/packages/coding-agent/examples/extensions/tool-outcome-observer.ts
+@@ -11,7 +11,7 @@ export interface ToolOutcome {
+ }
+ 
+ export function observeToolOutcomes(pi: ExtensionAPI, record: (outcome: ToolOutcome) => void): void {
+-	pi.on("tool_result", ({ toolCallId, toolName, isError }) => {
++	pi.on("tool_execution_end", ({ toolCallId, toolName, isError }) => {
+ 		record({ toolCallId, toolName, isError });
+ 	});
+ }

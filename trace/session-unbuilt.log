@@ -1,0 +1,25 @@
+
+ RUN  v4.1.12 <pi>/packages/coding-agent
+
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/suite/agent-session-model-extension.test.ts [ test/suite/agent-session-model-extension.test.ts ]
+ FAIL  test/suite/regressions/8935-parallel-preflight-abort.test.ts [ test/suite/regressions/8935-parallel-preflight-abort.test.ts ]
+Error: Failed to resolve entry for package "@earendil-works/pi-schema". The package may have incorrect main/module/exports specified in its package.json.
+ ❯ ../ai/src/utils/validation.ts:1:1
+      1| import { type CoercingValidator, compile } from "@earendil-works/pi-sc…
+       | ^
+      2| import { formats } from "@earendil-works/pi-schema/formats";
+      3| import type { Tool, ToolCall } from "../types.ts";
+ ❯ ../ai/src/index.ts:47:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  no tests
+   Start at  23:42:33
+   Duration  965ms (transform 898ms, setup 0ms, import 0ms, tests 0ms, environment 0ms)
+

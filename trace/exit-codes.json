@@ -1,0 +1,154 @@
+{
+  "clone": {
+    "command": [
+      "git",
+      "clone",
+      "--depth",
+      "1",
+      "--branch",
+      "v1.6.0",
+      "https://github.com/earendil-works/pi.git",
+      "pi"
+    ],
+    "exitCode": 0,
+    "expectedStatus": 0
+  },
+  "commit": {
+    "command": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "exitCode": 0,
+    "expectedStatus": 0
+  },
+  "setup": {
+    "command": [
+      "npm",
+      "ci",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund",
+      "--registry=https://registry.npmjs.org"
+    ],
+    "exitCode": 0,
+    "expectedStatus": 0
+  },
+  "upstream-agent-loop": {
+    "command": [
+      "node",
+      "../../node_modules/vitest/dist/cli.js",
+      "--run",
+      "test/agent-loop.test.ts",
+      "--reporter=dot"
+    ],
+    "exitCode": 0,
+    "expectedStatus": 0
+  },
+  "build-schema": {
+    "command": [
+      "npm",
+      "run",
+      "build",
+      "--workspace=@earendil-works/pi-schema"
+    ],
+    "exitCode": 0,
+    "expectedStatus": 0
+  },
+  "release-pack": {
+    "command": [
+      "npm",
+      "pack",
+      "@earendil-works/pi-ai@1.6.0",
+      "--ignore-scripts",
+      "--json",
+      "--registry=https://registry.npmjs.org"
+    ],
+    "exitCode": 0,
+    "expectedStatus": 0
+  },
+  "release-extract": {
+    "command": [
+      "tar",
+      "-xf",
+      "earendil-works-pi-ai-1.6.0.tgz",
+      "package/dist/providers/data"
+    ],
+    "exitCode": 0,
+    "expectedStatus": 0
+  },
+  "model-data-check": {
+    "command": [
+      "npm",
+      "--prefix",
+      "packages/ai",
+      "run",
+      "check:model-data"
+    ],
+    "exitCode": 0,
+    "expectedStatus": 0
+  },
+  "upstream-session": {
+    "command": [
+      "node",
+      "../../node_modules/vitest/dist/cli.js",
+      "--run",
+      "test/suite/agent-session-model-extension.test.ts",
+      "test/suite/regressions/8935-parallel-preflight-abort.test.ts",
+      "--reporter=dot"
+    ],
+    "exitCode": 0,
+    "expectedStatus": 0
+  },
+  "apply-before": {
+    "command": [
+      "git",
+      "apply",
+      "observer-before.patch"
+    ],
+    "exitCode": 0,
+    "expectedStatus": 0
+  },
+  "before": {
+    "command": [
+      "node",
+      "../../node_modules/vitest/dist/cli.js",
+      "--run",
+      "test/suite/tool-outcome-observer.test.ts",
+      "--reporter=verbose"
+    ],
+    "exitCode": 1,
+    "expectedStatus": 1
+  },
+  "apply-after": {
+    "command": [
+      "git",
+      "apply",
+      "observe-terminal.patch"
+    ],
+    "exitCode": 0,
+    "expectedStatus": 0
+  },
+  "after": {
+    "command": [
+      "node",
+      "../../node_modules/vitest/dist/cli.js",
+      "--run",
+      "test/suite/tool-outcome-observer.test.ts",
+      "test/suite/agent-session-model-extension.test.ts",
+      "test/suite/regressions/8935-parallel-preflight-abort.test.ts",
+      "--reporter=verbose"
+    ],
+    "exitCode": 0,
+    "expectedStatus": 0
+  },
+  "pi-check": {
+    "command": [
+      "npm",
+      "run",
+      "check"
+    ],
+    "exitCode": 0,
+    "expectedStatus": 0
+  }
+}

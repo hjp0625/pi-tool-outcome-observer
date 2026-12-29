@@ -1,0 +1,55 @@
+{
+  "toolName": "echo_probe",
+  "toolCallId": "call-echo-1",
+  "prompt": "Echo the supplied text.",
+  "cases": [
+    {
+      "name": "valid",
+      "args": {
+        "text": "hello"
+      },
+      "executions": 1,
+      "isError": false
+    },
+    {
+      "name": "missing",
+      "args": {},
+      "executions": 0,
+      "isError": true
+    },
+    {
+      "name": "empty",
+      "args": {
+        "text": ""
+      },
+      "executions": 1,
+      "isError": false
+    },
+    {
+      "name": "body-error",
+      "args": {
+        "text": "throw"
+      },
+      "executions": 1,
+      "isError": true
+    },
+    {
+      "name": "null-text",
+      "args": {
+        "text": null
+      },
+      "executions": 1,
+      "isError": false,
+      "expectedText": "null"
+    },
+    {
+      "name": "boolean-false",
+      "args": {
+        "text": false
+      },
+      "executions": 1,
+      "isError": false,
+      "expectedText": "false"
+    }
+  ]
+}

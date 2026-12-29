@@ -1,0 +1,4 @@
+
+> @earendil-works/pi-schema@1.6.0 build
+> tsc -p tsconfig.build.json
+

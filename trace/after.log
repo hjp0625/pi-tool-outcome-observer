@@ -1,0 +1,35 @@
+
+ RUN  v4.1.12 <replay>/pi/packages/coding-agent
+
+ ✓ test/suite/regressions/8935-parallel-preflight-abort.test.ts > #8935 parallel preflight abort > does not start prepared tools after a later preflight aborts 143ms
+ ✓ test/suite/tool-outcome-observer.test.ts > tool outcome observer: 'valid' 180ms
+ ✓ test/suite/agent-session-model-extension.test.ts > AgentSession model and extension characterization > setModel saves the model to the session and emits model_select 102ms
+ ✓ test/suite/agent-session-model-extension.test.ts > AgentSession model and extension characterization > only persists model and thinking defaults when requested 42ms
+ ✓ test/suite/agent-session-model-extension.test.ts > AgentSession model and extension characterization > persists the requested default thinking level even when the current model clamps it 40ms
+ ✓ test/suite/agent-session-model-extension.test.ts > AgentSession model and extension characterization > cycleModel and cycleThinkingLevel are session-only by default 37ms
+ ✓ test/suite/agent-session-model-extension.test.ts > AgentSession model and extension characterization > applies per-model thinking level override on model switch 33ms
+ ✓ test/suite/agent-session-model-extension.test.ts > AgentSession model and extension characterization > falls back to current session thinking level when no per-model or global default is configured 34ms
+ ✓ test/suite/tool-outcome-observer.test.ts > tool outcome observer: 'missing' 74ms
+ ✓ test/suite/tool-outcome-observer.test.ts > tool outcome observer: 'empty' 63ms
+ ✓ test/suite/agent-session-model-extension.test.ts > AgentSession model and extension characterization > per-model override takes priority over global default during model switch 27ms
+ ✓ test/suite/agent-session-model-extension.test.ts > AgentSession model and extension characterization > cycles through scoped models and preserves the scoped thinking preference 26ms
+ ✓ test/suite/agent-session-model-extension.test.ts > AgentSession model and extension characterization > cycles to the only scoped model and to the first scoped model from outside the scope 39ms
+ ✓ test/suite/agent-session-model-extension.test.ts > AgentSession model and extension characterization > clamps thinking levels to model capabilities and cycles available levels 25ms
+ ✓ test/suite/tool-outcome-observer.test.ts > tool outcome observer: 'body-error' 73ms
+ ✓ test/suite/tool-outcome-observer.test.ts > tool outcome observer: 'null-text' 67ms
+ ✓ test/suite/tool-outcome-observer.test.ts > tool outcome observer: 'boolean-false' 58ms
+ ✓ test/suite/agent-session-model-extension.test.ts > AgentSession model and extension characterization > cycles xhigh before max when both are supported 28ms
+ ✓ test/suite/agent-session-model-extension.test.ts > AgentSession model and extension characterization > throws when setModel is called without configured auth 27ms
+ ✓ test/suite/agent-session-model-extension.test.ts > AgentSession model and extension characterization > allows extension tool_call handlers to block tool execution 57ms
+ ✓ test/suite/agent-session-model-extension.test.ts > AgentSession model and extension characterization > allows extension tool_result handlers to modify tool results 34ms
+ ✓ test/suite/agent-session-model-extension.test.ts > AgentSession model and extension characterization > allows extension context handlers to modify messages before the LLM call 27ms
+ ✓ test/suite/agent-session-model-extension.test.ts > AgentSession model and extension characterization > allows extension input handlers to transform or handle input 29ms
+ ✓ test/suite/agent-session-model-extension.test.ts > AgentSession model and extension characterization > allows extension commands to inspect live system prompt options 21ms
+ ✓ test/suite/agent-session-model-extension.test.ts > AgentSession model and extension characterization > allows before_agent_start handlers to inject custom messages and modify the system prompt 31ms
+ ✓ test/suite/agent-session-model-extension.test.ts > AgentSession model and extension characterization > bindExtensions emits session_start and reload emits session_shutdown then session_start 21ms
+
+ Test Files  3 passed (3)
+      Tests  26 passed (26)
+   Start at  00:30:48
+   Duration  18.45s (transform 34.03s, setup 0ms, import 51.75s, tests 1.35s, environment 1ms)
+

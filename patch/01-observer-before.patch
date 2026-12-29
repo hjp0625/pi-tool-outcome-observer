@@ -1,0 +1,23 @@
+diff --git a/packages/coding-agent/examples/extensions/tool-outcome-observer.ts b/packages/coding-agent/examples/extensions/tool-outcome-observer.ts
+new file mode 100644
+index 0000000..3952c48
+--- /dev/null
++++ b/packages/coding-agent/examples/extensions/tool-outcome-observer.ts
+@@ -0,0 +1,17 @@
++/**
++ * Emit one observation per completed tool call, including its call ID.
++ * The sink owns storage and can be scoped to a single session.
++ */
++import type { ExtensionAPI } from "../../src/core/extensions/types.ts";
++
++export interface ToolOutcome {
++	toolCallId: string;
++	toolName: string;
++	isError: boolean;
++}
++
++export function observeToolOutcomes(pi: ExtensionAPI, record: (outcome: ToolOutcome) => void): void {
++	pi.on("tool_result", ({ toolCallId, toolName, isError }) => {
++		record({ toolCallId, toolName, isError });
++	});
++}
